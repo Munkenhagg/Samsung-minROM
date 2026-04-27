@@ -2,8 +2,9 @@
 
 displayhelp() {
     printf "Samsung MinROM debloat.sh: usage:"
-    printf "debloat.sh MODE [ --undo ] [ --removedata | -r ]"
+    printf "debloat.sh MODE LEVEL [ --undo ] [ --removedata | -r ]"
     printf "MODE: [adb, root, adbwroot] specifies the debloat mode. recommended is adb-with-root(adbwroot) or adb. root and adbwroot requires a rooted device"
+    printf "LIST: [max, heavy, medium, light] speciies which list to use. "    
     printf "--undo: reinstall uninstalled apps - CANNOT UNDO -r"
     printf "--removedata, -r: also permanetly deletes app data for all apps"
 }
@@ -14,6 +15,15 @@ case "$1" in
     "adbwroot") MODE="adbwroot" ;;
     "--help") displayhelp; exit ;;
 esac
+
+case "$2" in
+    "max") list="max.txt" ;;
+    "heavy") list="heavy.txt" ;;
+    "medium") list="medium.txt" ;;
+    "light") list="light.txt" ;;
+    *) printf "unknown list: $2"
+esac
+list="lists/$list.txt"
 
 debloat_adb_r() {
     for p in $(cat "$list"); do
@@ -71,7 +81,7 @@ done
 
 case "$MODE" in
     "adb")
-        [ "$undo" = "true "] && rebloat_adb
+        [ "$undo" = "true" ] && rebloat_adb
         if [ ! "$undo" = "true" ]; then
             if [ "$remove" = "true" ]; then
                 debloat_adb_r
@@ -91,7 +101,7 @@ case "$MODE" in
         fi
     ;;
     "adbwroot")
-        [ "$undo" = "true "] && rebloat_adbwroot
+        [ "$undo" = "true" ] && rebloat_adbwroot
         if [ ! "$undo" = "true" ]; then
             if [ "$remove" = "true" ]; then
                 debloat_adbwroot_r
